@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Botanical Arabic Vocabulary & Audio Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            arabic: ['Noto Sans Arabic', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              900: '#1B3B28',
+              800: '#234E36',
+              700: '#2D5A3D',
+              600: '#3D7351',
+              500: '#4A7C59',
+            },
+            sage: {
+              50: '#F7F9F5',
+              100: '#EDF3EE',
+              200: '#D8E5DA',
+              300: '#BBD0BF',
+              400: '#8EAD95',
+            },
+            terra: {
+              50: '#FCF5F2',
+              100: '#F7E5DD',
+              500: '#B86B4B',
+              600: '#9E5338',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F9F5;
+      color: #1B3B28;
+    }
+    .leaf-bg {
+      background-image: radial-gradient(circle at 12% 20%, rgba(74, 124, 89, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 88% 15%, rgba(184, 107, 75, 0.06) 0%, transparent 35%);
+    }
+    .arabic-text {
+      font-family: 'Noto Sans Arabic', 'Tahoma', 'Arial', sans-serif;
+      direction: rtl;
+    }
+    .playing-pulse {
+      animation: pulseRing 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+  </style>
+</head>
+<body class="min-h-screen leaf-bg font-sans antialiased">
+  <!-- Header Banner -->
+  <header class="relative overflow-hidden bg-forest-800 text-white shadow-sm">
+    <!-- Subtle botanical SVG accent -->
+    <svg class="pointer-events-none absolute right-0 top-0 h-full w-64 opacity-15" viewBox="0 0 260 160" fill="none" aria-hidden="true">
+      <path d="M220 -10 C190 40, 150 60, 120 130" stroke="#D8E5DA" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M185 35 C155 20, 130 35, 145 60 C165 65, 185 50, 185 35 Z" fill="#D8E5DA"/>
+      <path d="M160 72 C190 55, 215 70, 198 95 C178 100, 160 85, 160 72 Z" fill="#D8E5DA"/>
+      <path d="M142 105 C112 90, 90 108, 108 130 C125 133, 142 120, 142 105 Z" fill="#D8E5DA"/>
+      <path d="M240 50 C215 80, 200 115, 195 165" stroke="#BBD0BF" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M215 95 C235 80, 255 92, 242 114 C226 118, 215 106, 215 95 Z" fill="#BBD0BF"/>
+    </svg>
+
+    <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-sage-100">
+              <i data-lucide="sprout" class="h-5 w-5"></i>
+            </span>
+            <h1 class="font-serif text-2xl font-bold tracking-tight sm:text-3xl">Arabic Vocabulary &amp; Audio Studio</h1>
+          </div>
+          <p class="mt-1.5 text-sm text-sage-200">
+            For my little angel, learn well sweetheart (updated every Thursday)
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btnAddWord" type="button" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-forest-800 shadow-sm transition hover:bg-sage-100">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            Add Word
+          </button>
+          <button id="btnExportHtml" type="button" class="inline-flex items-center gap-2 rounded-xl bg-forest-600 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-forest-500" title="Downloads a standalone HTML file with all your words and uploaded MP3s baked in">
+            <i data-lucide="share-2" class="h-4 w-4"></i>
+            Export Shareable HTML
+          </button>
+          <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-medium text-white transition hover:bg-white/20" title="Export JSON backup">
+            <i data-lucide="download" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Backup</span>
+          </button>
+          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-medium text-white transition hover:bg-white/20" title="Import JSON backup">
+            <i data-lucide="upload" class="h-4 w-4"></i>
+            <span class="hidden sm:inline">Import</span>
+            <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Stats Strip -->
+    <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-2xl border border-sage-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-forest-500">
+          <span>Total Words</span>
+          <i data-lucide="book-open" class="h-4 w-4 text-forest-500"></i>
+        </div>
+        <p id="statTotal" class="mt-2 text-2xl font-bold text-forest-900">0</p>
+      </div>
+      <div class="rounded-2xl border border-sage-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-forest-600">
+          <span>Male MP3s</span>
+          <i data-lucide="volume-2" class="h-4 w-4 text-forest-600"></i>
+        </div>
+        <p id="statMale" class="mt-2 text-2xl font-bold text-forest-900">0</p>
+      </div>
+      <div class="rounded-2xl border border-sage-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-terra-600">
+          <span>Female MP3s</span>
+          <i data-lucide="volume-2" class="h-4 w-4 text-terra-500"></i>
+        </div>
+        <p id="statFemale" class="mt-2 text-2xl font-bold text-forest-900">0</p>
+      </div>
+      <div class="rounded-2xl border border-sage-200 bg-white p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-forest-700">
+          <span>Mastered</span>
+          <i data-lucide="leaf" class="h-4 w-4 text-forest-600"></i>
+        </div>
+        <p id="statMastered" class="mt-2 text-2xl font-bold text-forest-900">0</p>
+      </div>
+    </section>
+
+    <!-- Search, Filter & View Controls -->
+    <section class="mt-6 flex flex-col gap-3 rounded-2xl border border-sage-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-forest-500"></i>
+          <input id="searchInput" type="text" placeholder="Search English, Arabic, transliteration, or notes..." class="w-full rounded-xl border border-sage-200 bg-sage-50 py-2 pl-9 pr-3 text-sm text-forest-900 placeholder-forest-500/60 focus:border-forest-600 focus:bg-white focus:outline-none" />
+        </div>
+        <select id="categoryFilter" class="rounded-xl border border-sage-200 bg-sage-50 px-3 py-2 text-sm font-medium text-forest-900 focus:border-forest-600 focus:bg-white focus:outline-none">
+          <option value="All">All Categories</option>
+          <option value="Greetings">Greetings</option>
+          <option value="Everyday">Everyday</option>
+          <option value="Nature & Plants">Nature &amp; Plants</option>
+          <option value="Family">Family</option>
+          <option value="Verbs">Verbs</option>
+          <option value="Adjectives">Adjectives</option>
+          <option value="Phrases">Phrases</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="masteryFilter" class="rounded-xl border border-sage-200 bg-sage-50 px-3 py-2 text-sm font-medium text-forest-900 focus:border-forest-600 focus:bg-white focus:outline-none">
+          <option value="All">All Mastery</option>
+          <option value="New">New</option>
+          <option value="Learning">Learning</option>
+          <option value="Practicing">Practicing</option>
+          <option value="Mastered">Mastered</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 sm:justify-end">
+        <div class="inline-flex rounded-xl border border-sage-200 bg-sage-50 p-1">
+          <button id="btnViewCards" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-forest-800 shadow-sm">
+            <i data-lucide="layout-grid" class="h-3.5 w-3.5"></i>
+            Cards
+          </button>
+          <button id="btnViewTable" type="button" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-forest-600 hover:text-forest-900">
+            <i data-lucide="table" class="h-3.5 w-3.5"></i>
+            Table
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vocabulary Container -->
+    <section id="vocabContainer" class="mt-6"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="mt-8 hidden rounded-2xl border border-dashed border-sage-300 bg-white/80 p-10 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sage-100 text-forest-700">
+        <i data-lucide="flower-2" class="h-6 w-6"></i>
+      </div>
+      <h3 class="mt-3 font-serif text-lg font-semibold text-forest-900">No matching words found</h3>
+      <p class="mt-1 text-sm text-forest-600">Try clearing your filters or add a new Arabic word with Male &amp; Female audio.</p>
+      <button id="btnEmptyAdd" type="button" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-forest-800 px-4 py-2 text-sm font-semibold text-white hover:bg-forest-700">
+        <i data-lucide="plus" class="h-4 w-4"></i>
+        Add New Word
+      </button>
+    </div>
+  </main>
+
+  <!-- Add / Edit Word Modal -->
+  <div id="wordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-900/50 p-4 backdrop-blur-xs">
+    <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-sage-200 bg-white shadow-xl">
+      <div class="flex items-center justify-between border-b border-sage-100 bg-sage-50 px-6 py-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sprout" class="h-5 w-5 text-forest-700"></i>
+          <h2 id="modalTitle" class="font-serif text-lg font-bold text-forest-900">Add Arabic Word</h2>
+        </div>
+        <button id="btnCloseModal" type="button" class="rounded-lg p-1.5 text-forest-600 hover:bg-sage-200/60 hover:text-forest-900">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="wordForm" class="space-y-5 p-6">
+        <input type="hidden" id="fieldId" />
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="sm:col-span-1">
+            <label for="fieldEnglish" class="block text-xs font-semibold uppercase tracking-wide text-forest-700">English Meaning *</label>
+            <input id="fieldEnglish" type="text" required placeholder="e.g. Welcome" class="mt-1.5 w-full rounded-xl border border-sage-200 bg-sage-50 px-3 py-2 text-sm text-forest-900 focus:border-forest-600 focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label for="fieldCategory" class="block text-xs font-semibold uppercase tracking-wide text-forest-700">Category</label>
+            <select id="fieldCategory" class="mt-1.5 w-full rounded-xl border border-sage-200 bg-sage-50 px-3 py-2 text-sm text-forest-900 focus:border-forest-600 focus:bg-white focus:outline-none">
+              <option value="Greetings">Greetings</option>
+              <option value="Everyday">Everyday</option>
+              <option value="Nature & Plants">Nature &amp; Plants</option>
+              <option value="Family">Family</option>
+              <option value="Verbs">Verbs</option>
+              <option value="Adjectives">Adjectives</option>
+              <option value="Phrases">Phrases</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="fieldMastery" class="block text-xs font-semibold uppercase tracking-wide text-forest-700">Mastery</label>
+            <select id="fieldMastery" class="mt-1.5 w-full rounded-xl border border-sage-200 bg-sage-50 px-3 py-2 text-sm text-forest-900 focus:border-forest-600 focus:bg-white focus:outline-none">
+              <option value="New">New</option>
+              <option value="Learning">Learning</option>
+              <option value="Practicing">Practicing</option>
+              <option value="Mastered">Mastered</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Male & Female Side-by-Side -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <!-- Male Card -->
+          <div class="rounded-2xl border border-sage-200 bg-sage-50/70 p-4">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-forest-800 px-2.5 py-0.5 text-xs font-semibold text-white">
+                Male Form
+              </span>
+            </div>
+            <div class="mt-3 space-y-3">
+              <div>
+                <label for="fieldArabicM" class="block text-xs font-medium text-forest-700">Arabic (Male)</label>
+                <input id="fieldArabicM" type="text" dir="rtl" placeholder="أهلاً بك" class="arabic-text mt-1 w-full rounded-xl border border-sage-200 bg-white px-3 py-2 text-lg text-forest-900 focus:border-forest-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="fieldTranslitM" class="block text-xs font-medium text-forest-700">Transliteration (Male)</label>
+                <input id="fieldTranslitM" type="text" placeholder="Ahlan bika" class="mt-1 w-full rounded-xl border border-sage-200 bg-white px-3 py-2 text-sm text-forest-900 focus:border-forest-600 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-forest-700">Male MP3 Audio</label>
+                <div class="mt-1 flex flex-col gap-2">
+                  <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-forest-500/50 bg-white px-3 py-2 text-xs font-semibold text-forest-800 transition hover:bg-sage-100">
+                    <i data-lucide="file-audio" class="h-4 w-4 text-forest-600"></i>
+                    <span id="labelAudioM">Upload .mp3 file</span>
+                    <input id="fileAudioM" type="file" accept="audio/*,.mp3" class="hidden" />
+                  </label>
+                  <input id="urlAudioM" type="url" placeholder="Or paste direct MP3 URL (https://...)" class="w-full rounded-xl border border-sage-200 bg-white px-3 py-1.5 text-xs text-forest-900 focus:border-forest-600 focus:outline-none" />
+                  <div id="statusAudioM" class="hidden items-center justify-between rounded-lg bg-sage-100 px-2.5 py-1 text-xs text-forest-800">
+                    <span id="nameAudioM" class="truncate font-medium"></span>
+                    <button id="clearAudioM" type="button" class="ml-2 font-semibold text-terra-600 hover:underline">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Female Card -->
+          <div class="rounded-2xl border border-terra-100 bg-terra-50/60 p-4">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-terra-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                Female Form
+              </span>
+            </div>
+            <div class="mt-3 space-y-3">
+              <div>
+                <label for="fieldArabicF" class="block text-xs font-medium text-terra-600">Arabic (Female)</label>
+                <input id="fieldArabicF" type="text" dir="rtl" placeholder="أهلاً بكِ" class="arabic-text mt-1 w-full rounded-xl border border-terra-100 bg-white px-3 py-2 text-lg text-forest-900 focus:border-terra-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="fieldTranslitF" class="block text-xs font-medium text-terra-600">Transliteration (Female)</label>
+                <input id="fieldTranslitF" type="text" placeholder="Ahlan biki" class="mt-1 w-full rounded-xl border border-terra-100 bg-white px-3 py-2 text-sm text-forest-900 focus:border-terra-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-terra-600">Female MP3 Audio</label>
+                <div class="mt-1 flex flex-col gap-2">
+                  <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-terra-500/50 bg-white px-3 py-2 text-xs font-semibold text-terra-600 transition hover:bg-terra-50">
+                    <i data-lucide="file-audio" class="h-4 w-4 text-terra-500"></i>
+                    <span id="labelAudioF">Upload .mp3 file</span>
+                    <input id="fileAudioF" type="file" accept="audio/*,.mp3" class="hidden" />
+                  </label>
+                  <input id="urlAudioF" type="url" placeholder="Or paste direct MP3 URL (https://...)" class="w-full rounded-xl border border-terra-100 bg-white px-3 py-1.5 text-xs text-forest-900 focus:border-terra-500 focus:outline-none" />
+                  <div id="statusAudioF" class="hidden items-center justify-between rounded-lg bg-terra-100/70 px-2.5 py-1 text-xs text-terra-600">
+                    <span id="nameAudioF" class="truncate font-medium"></span>
+                    <button id="clearAudioF" type="button" class="ml-2 font-semibold text-forest-800 hover:underline">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="fieldNotes" class="block text-xs font-semibold uppercase tracking-wide text-forest-700">Notes</label>
+          <input id="fieldNotes" type="text" placeholder="Optional usage context, dialect note, or pronunciation tip..." class="mt-1.5 w-full rounded-xl border border-sage-200 bg-sage-50 px-3 py-2 text-sm text-forest-900 focus:border-forest-600 focus:bg-white focus:outline-none" />
+        </div>
+
+        <div class="flex items-center justify-end gap-3 border-t border-sage-100 pt-4">
+          <button id="btnCancelModal" type="button" class="rounded-xl border border-sage-200 px-4 py-2 text-sm font-semibold text-forest-700 hover:bg-sage-50">Cancel</button>
+          <button type="submit" class="rounded-xl bg-forest-800 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-forest-700">Save Word</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-forest-900 px-4 py-3 text-sm font-medium text-white shadow-lg">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-sage-300"></i>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <!-- Embedded Initial State Data (Updated automatically when exported as Shareable HTML) -->
+  <script id="initial-vocab-data" type="application/json">
+[
+  {
+    "id": "w1",
+    "english": "Welcome",
+    "category": "Greetings",
+    "arabicM": "أهلاً بك",
+    "translitM": "Ahlan bika",
+    "audioM": "",
+    "audioMName": "",
+    "arabicF": "أهلاً بكِ",
+    "translitF": "Ahlan biki",
+    "audioF": "",
+    "audioFName": "",
+    "mastery": "Learning",
+    "notes": "Polite greeting; final vowel changes by gender"
+  },
+  {
+    "id": "w2",
+    "english": "How are you?",
+    "category": "Greetings",
+    "arabicM": "كيف حالك؟",
+    "translitM": "Kayfa haluka?",
+    "audioM": "",
+    "audioMName": "",
+    "arabicF": "كيف حالكِ؟",
+    "translitF": "Kayfa haluki?",
+    "audioF": "",
+    "audioFName": "",
+    "mastery": "Practicing",
+    "notes": "Attach your Male & Female MP3s using Edit"
+  },
+  {
+    "id": "w3",
+    "english": "Thank you",
+    "category": "Everyday",
+    "arabicM": "شكراً لك",
+    "translitM": "Shukran laka",
+    "audioM": "",
+    "audioMName": "",
+    "arabicF": "شكراً لكِ",
+    "translitF": "Shukran laki",
+    "audioF": "",
+    "audioFName": "",
+    "mastery": "Mastered",
+    "notes": "Common everyday expression"
+  },
+  {
+    "id": "w4",
+    "english": "You are kind",
+    "category": "Adjectives",
+    "arabicM": "أنت لطيف",
+    "translitM": "Anta latif",
+    "audioM": "",
+    "audioMName": "",
+    "arabicF": "أنتِ لطيفة",
+    "translitF": "Anti latifa",
+    "audioF": "",
+    "audioFName": "",
+    "mastery": "New",
+    "notes": "Adjective takes ta marbuta (-a) for feminine"
+  }
+]
+  </script>
+
+  <script>
+    const STORAGE_KEY = 'botanical_arabic_vocab_v1';
+    let words = [];
+    let viewMode = 'cards';
+    let activeAudio = null;
+    let activePlayKey = null; // e.g. "w1_M" or "w1_F"
+    let draftAudioM = { src: '', name: '' };
+    let draftAudioF = { src: '', name: '' };
+
+    function loadWords() {
+      const embeddedEl = document.getElementById('initial-vocab-data');
+      let embedded = [];
+      try {
+        embedded = JSON.parse(embeddedEl.textContent.trim());
+      } catch (e) {
+        embedded = [];
+      }
+
+      // Check if embedded data already has custom/exported audio; if so, prefer embedded unless localStorage has newer edits
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            words = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      words = embedded;
+    }
+
+    function saveWords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+      } catch (e) {
+        // Ignore quota errors if very large MP3s are uploaded; in-memory state + HTML export still work
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function masteryBadgeClass(level) {
+      switch (level) {
+        case 'Mastered': return 'bg-emerald-100 text-emerald-900 border-emerald-200';
+        case 'Practicing': return 'bg-lime-100 text-lime-900 border-lime-200';
+        case 'Learning': return 'bg-amber-100 text-amber-900 border-amber-200';
+        default: return 'bg-sage-100 text-forest-800 border-sage-200';
+      }
+    }
+
+    function stopAudio() {
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+        activeAudio = null;
+      }
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      activePlayKey = null;
+    }
+
+    function playWordAudio(id, gender) {
+      const word = words.find(w => w.id === id);
+      if (!word) return;
+
+      const key = `${id}_${gender}`;
+      if (activePlayKey === key) {
+        stopAudio();
+        render();
+        return;
+      }
+
+      stopAudio();
+      const src = gender === 'M' ? word.audioM : word.audioF;
+      const arabicText = gender === 'M' ? word.arabicM : word.arabicF;
+
+      if (src) {
+        try {
+          const audio = new Audio(src);
+          activeAudio = audio;
+          activePlayKey = key;
+          render();
+          audio.onended = () => {
+            activeAudio = null;
+            activePlayKey = null;
+            render();
+          };
+          audio.onerror = () => {
+            activeAudio = null;
+            activePlayKey = null;
+            render();
+            showToast('Could not play MP3. Check the file or URL.');
+          };
+          audio.play().catch(() => {
+            activeAudio = null;
+            activePlayKey = null;
+            render();
+            showToast('Playback blocked or invalid audio source.');
+          });
+        } catch (e) {
+          showToast('Invalid audio source.');
+        }
+      } else if (arabicText && window.speechSynthesis) {
+        // Fallback browser TTS preview when no MP3 is attached yet
+        const utter = new SpeechSynthesisUtterance(arabicText);
+        utter.lang = 'ar-SA';
+        activePlayKey = key;
+        render();
+        utter.onend = () => {
+          activePlayKey = null;
+          render();
+        };
+        utter.onerror = () => {
+          activePlayKey = null;
+          render();
+        };
+        window.speechSynthesis.speak(utter);
+        showToast('No MP3 attached yet — playing browser voice preview');
+      } else {
+        openModal(id);
+      }
+    }
+
+    function getFilteredWords() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const mast = document.getElementById('masteryFilter').value;
+
+      return words.filter(w => {
+        if (cat !== 'All' && w.category !== cat) return false;
+        if (mast !== 'All' && w.mastery !== mast) return false;
+        if (q) {
+          const hay = [w.english, w.category, w.arabicM, w.translitM, w.arabicF, w.translitF, w.notes]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = words.length;
+      document.getElementById('statMale').textContent = words.filter(w => Boolean(w.audioM)).length;
+      document.getElementById('statFemale').textContent = words.filter(w => Boolean(w.audioF)).length;
+      document.getElementById('statMastered').textContent = words.filter(w => w.mastery === 'Mastered').length;
+    }
+
+    function render() {
+      updateStats();
+      const list = getFilteredWords();
+      const container = document.getElementById('vocabContainer');
+      const emptyEl = document.getElementById('emptyState');
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      if (viewMode === 'cards') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            ${list.map(w => {
+              const isPlayingM = activePlayKey === `${w.id}_M`;
+              const isPlayingF = activePlayKey === `${w.id}_F`;
+              return `
+                <article class="flex flex-col justify-between rounded-2xl border border-sage-200 bg-white p-5 shadow-sm transition hover:border-sage-300 hover:shadow-md">
+                  <div>
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="rounded-full bg-sage-100 px-2.5 py-0.5 text-xs font-medium text-forest-700">${escapeHtml(w.category)}</span>
+                          <span class="rounded-full border px-2.5 py-0.5 text-xs font-semibold ${masteryBadgeClass(w.mastery)}">${escapeHtml(w.mastery)}</span>
+                        </div>
+                        <h3 class="mt-2 font-serif text-xl font-bold text-forest-900">${escapeHtml(w.english)}</h3>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-action="edit" data-id="${escapeHtml(w.id)}" class="rounded-lg p-1.5 text-forest-500 hover:bg-sage-100 hover:text-forest-900" title="Edit word & audio">
+                          <i data-lucide="pencil" class="h-4 w-4"></i>
+                        </button>
+                        <button type="button" data-action="delete" data-id="${escapeHtml(w.id)}" class="rounded-lg p-1.5 text-forest-400 hover:bg-terra-50 hover:text-terra-600" title="Delete word">
+                          <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <!-- Male Block -->
+                      <div class="flex flex-col justify-between rounded-xl border border-sage-200 bg-sage-50/70 p-3.5">
+                        <div>
+                          <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-forest-700">Male</span>
+                            <span class="text-[11px] font-medium ${w.audioM ? 'text-forest-600' : 'text-forest-400'}">${w.audioM ? 'MP3 Ready' : 'No MP3'}</span>
+                          </div>
+                          <p class="arabic-text mt-1.5 text-2xl font-semibold text-forest-900">${escapeHtml(w.arabicM || '—')}</p>
+                          <p class="mt-1 text-xs font-medium text-forest-600">${escapeHtml(w.translitM || '')}</p>
+                        </div>
+                        <button type="button" data-action="play" data-gender="M" data-id="${escapeHtml(w.id)}" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${isPlayingM ? 'playing-pulse bg-forest-900 text-white' : (w.audioM ? 'bg-forest-800 text-white hover:bg-forest-700' : 'border border-sage-300 bg-white text-forest-700 hover:bg-sage-100')}">
+                          <i data-lucide="${isPlayingM ? 'square' : 'play'}" class="h-3.5 w-3.5"></i>
+                          ${isPlayingM ? 'Stop' : (w.audioM ? 'Play Male MP3' : 'Preview Voice')}
+                        </button>
+                      </div>
+
+                      <!-- Female Block -->
+                      <div class="flex flex-col justify-between rounded-xl border border-terra-100 bg-terra-50/60 p-3.5">
+                        <div>
+                          <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-terra-600">Female</span>
+                            <span class="text-[11px] font-medium ${w.audioF ? 'text-terra-600' : 'text-terra-500/60'}">${w.audioF ? 'MP3 Ready' : 'No MP3'}</span>
+                          </div>
+                          <p class="arabic-text mt-1.5 text-2xl font-semibold text-forest-900">${escapeHtml(w.arabicF || '—')}</p>
+                          <p class="mt-1 text-xs font-medium text-terra-600">${escapeHtml(w.translitF || '')}</p>
+                        </div>
+                        <button type="button" data-action="play" data-gender="F" data-id="${escapeHtml(w.id)}" class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition ${isPlayingF ? 'playing-pulse bg-terra-600 text-white' : (w.audioF ? 'bg-terra-500 text-white hover:bg-terra-600' : 'border border-terra-100 bg-white text-terra-600 hover:bg-terra-50')}">
+                          <i data-lucide="${isPlayingF ? 'square' : 'play'}" class="h-3.5 w-3.5"></i>
+                          ${isPlayingF ? 'Stop' : (w.audioF ? 'Play Female MP3' : 'Preview Voice')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${w.notes ? `<p class="mt-3 border-t border-sage-100 pt-2.5 text-xs text-forest-600">${escapeHtml(w.notes)}</p>` : ''}
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="overflow-x-auto rounded-2xl border border-sage-200 bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-sage-200 text-left text-sm">
+              <thead class="bg-forest-800 text-xs font-semibold uppercase tracking-wider text-white">
+                <tr>
+                  <th class="px-4 py-3">English</th>
+                  <th class="px-4 py-3">Category</th>
+                  <th class="px-4 py-3 text-right">Arabic (Male)</th>
+                  <th class="px-4 py-3">Male Audio</th>
+                  <th class="px-4 py-3 text-right">Arabic (Female)</th>
+                  <th class="px-4 py-3">Female Audio</th>
+                  <th class="px-4 py-3">Mastery</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sage-100">
+                ${list.map((w, idx) => {
+                  const isPlayingM = activePlayKey === `${w.id}_M`;
+                  const isPlayingF = activePlayKey === `${w.id}_F`;
+                  return `
+                    <tr class="${idx % 2 === 1 ? 'bg-sage-50/50' : 'bg-white'} hover:bg-sage-100/50">
+                      <td class="px-4 py-3 font-semibold text-forest-900">
+                        <div>${escapeHtml(w.english)}</div>
+                        ${w.notes ? `<div class="text-xs font-normal text-forest-500">${escapeHtml(w.notes)}</div>` : ''}
+                      </td>
+                      <td class="px-4 py-3 text-xs text-forest-700">${escapeHtml(w.category)}</td>
+                      <td class="px-4 py-3 text-right">
+                        <div class="arabic-text text-lg font-semibold text-forest-900">${escapeHtml(w.arabicM || '—')}</div>
+                        <div class="text-xs text-forest-600">${escapeHtml(w.translitM || '')}</div>
+                      </td>
+                      <td class="px-4 py-3">
+                        <button type="button" data-action="play" data-gender="M" data-id="${escapeHtml(w.id)}" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${isPlayingM ? 'bg-forest-900 text-white' : (w.audioM ? 'bg-forest-800 text-white hover:bg-forest-700' : 'border border-sage-200 bg-white text-forest-700 hover:bg-sage-50')}">
+                          <i data-lucide="${isPlayingM ? 'square' : 'play'}" class="h-3 w-3"></i>
+                          ${isPlayingM ? 'Stop' : (w.audioM ? 'Male MP3' : 'Preview')}
+                        </button>
+                      </td>
+                      <td class="px-4 py-3 text-right">
+                        <div class="arabic-text text-lg font-semibold text-forest-900">${escapeHtml(w.arabicF || '—')}</div>
+                        <div class="text-xs text-terra-600">${escapeHtml(w.translitF || '')}</div>
+                      </td>
+                      <td class="px-4 py-3">
+                        <button type="button" data-action="play" data-gender="F" data-id="${escapeHtml(w.id)}" class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${isPlayingF ? 'bg-terra-600 text-white' : (w.audioF ? 'bg-terra-500 text-white hover:bg-terra-600' : 'border border-terra-100 bg-white text-terra-600 hover:bg-terra-50')}">
+                          <i data-lucide="${isPlayingF ? 'square' : 'play'}" class="h-3 w-3"></i>
+                          ${isPlayingF ? 'Stop' : (w.audioF ? 'Female MP3' : 'Preview')}
+                        </button>
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${masteryBadgeClass(w.mastery)}">${escapeHtml(w.mastery)}</span>
+                      </td>
+                      <td class="px-4 py-3 text-right">
+                        <button type="button" data-action="edit" data-id="${escapeHtml(w.id)}" class="rounded-lg p-1.5 text-forest-600 hover:bg-sage-200/60" title="Edit">
+                          <i data-lucide="pencil" class="h-4 w-4"></i>
+                        </button>
+                        <button type="button" data-action="delete" data-id="${escapeHtml(w.id)}" class="rounded-lg p-1.5 text-terra-500 hover:bg-terra-50" title="Delete">
+                          <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function updateDraftAudioUI(gender) {
+      const draft = gender === 'M' ? draftAudioM : draftAudioF;
+      const statusEl = document.getElementById(`statusAudio${gender}`);
+      const nameEl = document.getElementById(`nameAudio${gender}`);
+      const urlEl = document.getElementById(`urlAudio${gender}`);
+      if (draft.src) {
+        statusEl.classList.remove('hidden');
+        statusEl.classList.add('flex');
+        nameEl.textContent = draft.name || 'Attached MP3';
+        if (!draft.src.startsWith('data:')) {
+          urlEl.value = draft.src;
+        }
+      } else {
+        statusEl.classList.add('hidden');
+        statusEl.classList.remove('flex');
+        nameEl.textContent = '';
+      }
+    }
+
+    function openModal(id = null) {
+      const modal = document.getElementById('wordModal');
+      const form = document.getElementById('wordForm');
+      form.reset();
+      draftAudioM = { src: '', name: '' };
+      draftAudioF = { src: '', name: '' };
+
+      if (id) {
+        const w = words.find(item => item.id === id);
+        if (!w) return;
+        document.getElementById('modalTitle').textContent = 'Edit Arabic Word';
+        document.getElementById('fieldId').value = w.id;
+        document.getElementById('fieldEnglish').value = w.english;
+        document.getElementById('fieldCategory').value = w.category;
+        document.getElementById('fieldMastery').value = w.mastery;
+        document.getElementById('fieldArabicM').value = w.arabicM;
+        document.getElementById('fieldTranslitM').value = w.translitM;
+        document.getElementById('fieldArabicF').value = w.arabicF;
+        document.getElementById('fieldTranslitF').value = w.translitF;
+        document.getElementById('fieldNotes').value = w.notes || '';
+        draftAudioM = { src: w.audioM || '', name: w.audioMName || (w.audioM ? 'Linked MP3' : '') };
+        draftAudioF = { src: w.audioF || '', name: w.audioFName || (w.audioF ? 'Linked MP3' : '') };
+      } else {
+        document.getElementById('modalTitle').textContent = 'Add Arabic Word';
+        document.getElementById('fieldId').value = '';
+      }
+
+      updateDraftAudioUI('M');
+      updateDraftAudioUI('F');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('wordModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAudioUpload(inputEl, gender) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (gender === 'M') {
+          draftAudioM = { src: reader.result, name: file.name };
+        } else {
+          draftAudioF = { src: reader.result, name: file.name };
+        }
+        document.getElementById(`urlAudio${gender}`).value = '';
+        updateDraftAudioUI(gender);
+        showToast(`${gender === 'M' ? 'Male' : 'Female'} MP3 loaded: ${file.name}`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function exportShareableHtml() {
+      // Clone current HTML document and embed current words (including uploaded base64 MP3s)
+      const docClone = document.documentElement.cloneNode(true);
+      const dataScript = docClone.querySelector('#initial-vocab-data');
+      if (dataScript) {
+        dataScript.textContent = '\n' + JSON.stringify(words, null, 2) + '\n  ';
+      }
+      // Clear any transient modal/toast visibility in the exported snapshot
+      const modal = docClone.querySelector('#wordModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      const htmlString = '<!DOCTYPE html>\n' + docClone.outerHTML;
+      const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'arabic_vocabulary_shared.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported shareable HTML with all words & MP3s!');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'arabic_vocab_backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded');
+    }
+
+    // Event Wiring
+    document.getElementById('btnAddWord').addEventListener('click', () => openModal());
+    document.getElementById('btnEmptyAdd').addEventListener('click', () => openModal());
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+    document.getElementById('btnExportHtml').addEventListener('click', exportShareableHtml);
+    document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
+
+    document.getElementById('inputImportJson').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (Array.isArray(imported)) {
+            words = imported;
+            saveWords();
+            render();
+            showToast(`Imported ${imported.length} words`);
+          }
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('fileAudioM').addEventListener('change', (e) => handleAudioUpload(e.target, 'M'));
+    document.getElementById('fileAudioF').addEventListener('change', (e) => handleAudioUpload(e.target, 'F'));
+
+    document.getElementById('urlAudioM').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      draftAudioM = val ? { src: val, name: val.split('/').pop() || 'MP3 URL' } : { src: '', name: '' };
+      updateDraftAudioUI('M');
+    });
+    document.getElementById('urlAudioF').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      draftAudioF = val ? { src: val, name: val.split('/').pop() || 'MP3 URL' } : { src: '', name: '' };
+      updateDraftAudioUI('F');
+    });
+
+    document.getElementById('clearAudioM').addEventListener('click', () => {
+      draftAudioM = { src: '', name: '' };
+      document.getElementById('fileAudioM').value = '';
+      document.getElementById('urlAudioM').value = '';
+      updateDraftAudioUI('M');
+    });
+    document.getElementById('clearAudioF').addEventListener('click', () => {
+      draftAudioF = { src: '', name: '' };
+      document.getElementById('fileAudioF').value = '';
+      document.getElementById('urlAudioF').value = '';
+      updateDraftAudioUI('F');
+    });
+
+    document.getElementById('wordForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('fieldId').value;
+      const entry = {
+        id: id || 'w_' + Date.now(),
+        english: document.getElementById('fieldEnglish').value.trim(),
+        category: document.getElementById('fieldCategory').value,
+        mastery: document.getElementById('fieldMastery').value,
+        arabicM: document.getElementById('fieldArabicM').value.trim(),
+        translitM: document.getElementById('fieldTranslitM').value.trim(),
+        audioM: draftAudioM.src,
+        audioMName: draftAudioM.name,
+        arabicF: document.getElementById('fieldArabicF').value.trim(),
+        translitF: document.getElementById('fieldTranslitF').value.trim(),
+        audioF: draftAudioF.src,
+        audioFName: draftAudioF.name,
+        notes: document.getElementById('fieldNotes').value.trim(),
+      };
+
+      if (id) {
+        const idx = words.findIndex(w => w.id === id);
+        if (idx !== -1) words[idx] = entry;
+        showToast('Word updated');
+      } else {
+        words.unshift(entry);
+        showToast('Word added');
+      }
+      saveWords();
+      closeModal();
+      render();
+    });
+
+    document.getElementById('vocabContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === 'play') {
+        playWordAudio(id, btn.dataset.gender);
+      } else if (action === 'edit') {
+        openModal(id);
+      } else if (action === 'delete') {
+        if (activePlayKey && activePlayKey.startsWith(id + '_')) stopAudio();
+        words = words.filter(w => w.id !== id);
+        saveWords();
+        render();
+        showToast('Word removed');
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('categoryFilter').addEventListener('change', render);
+    document.getElementById('masteryFilter').addEventListener('change', render);
+
+    document.getElementById('btnViewCards').addEventListener('click', () => {
+      viewMode = 'cards';
+      document.getElementById('btnViewCards').className = 'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-forest-800 shadow-sm';
+      document.getElementById('btnViewTable').className = 'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-forest-600 hover:text-forest-900';
+      render();
+    });
+
+    document.getElementById('btnViewTable').addEventListener('click', () => {
+      viewMode = 'table';
+      document.getElementById('btnViewTable').className = 'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-forest-800 shadow-sm';
+      document.getElementById('btnViewCards').className = 'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-forest-600 hover:text-forest-900';
+      render();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadWords();
+      render();
+    });
+  </script>
+</body>
+</html>
